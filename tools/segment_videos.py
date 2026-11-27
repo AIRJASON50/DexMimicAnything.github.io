@@ -72,7 +72,7 @@ def opening(source, ffmpeg, frame_count, original_init, shift, dest):
         files.append(label)
     return files
 
-def build(source, ffmpeg):
+def build(source, ffmpeg, *, original_grid=False):
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "track.mp4"
         subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-i", str(source),
@@ -98,7 +98,7 @@ def build(source, ffmpeg):
     (dest / "init.m4s").write_bytes(data[:init_size])
     result = [name, [round(t,3) for _, t, _ in starts], [i for i, (_,_,key) in enumerate(starts) if key]]
 
-    if is_grid(source) or source.parent.name in ("main", "multi"):
+    if not original_grid and (is_grid(source) or source.parent.name in ("main", "multi")):
         first_trun = data.index(b"trun")+4
         flags = int.from_bytes(data[first_trun+1:first_trun+4], "big")
         assert flags & 0x800
@@ -110,7 +110,7 @@ def build(source, ffmpeg):
         result.append(base64.b64encode(data[:init_size]).decode())
     else:
         result.extend([None, None])
-    if is_grid(source):
+    if original_grid or is_grid(source):
         # Four players share a connection. Fetch each opening only once.
         result.extend([None, source.relative_to(ROOT).as_posix()])
         return result
@@ -130,6 +130,8 @@ if __name__ == "__main__":
     result = {}
     for file in files:
         grid = file.parent / "grid" / "800k" / file.name
-        source = grid if file.parent.name == "multi" and grid.is_file() else file
-        result[file.relative_to(ROOT).as_posix()] = build(source, args.ffmpeg)
+        # This published take already fits the grid bitrate. Keep its encoded frames intact.
+        original_grid = file.parent.name == "multi" and file.name == "twrench_hammer.mp4"
+        source = grid if not original_grid and file.parent.name == "multi" and grid.is_file() else file
+        result[file.relative_to(ROOT).as_posix()] = build(source, args.ffmpeg, original_grid=original_grid)
     (ROOT/"assets"/"segments"/"manifest.json").write_text(json.dumps(result,separators=(",",":"))+"\n")
