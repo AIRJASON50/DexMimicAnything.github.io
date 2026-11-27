@@ -168,16 +168,23 @@ const ICON = { play: 'M8 5.5v13l11-6.5z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', f
 const icon = d => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d }));
 
 // Videos marked data-auto play only while on screen; a manual pause is respected until the clip changes.
+let fullscreenGridVideo = null;
+function syncAutoVideo(video) {
+  const allowed = !fullscreenGridVideo || fullscreenGridVideo === video;
+  if (allowed && video._vis && !document.hidden && !video._userPaused && !reduced)
+    DMAMedia.play(video).catch(() => {});
+  else video.pause();
+}
 const autoIO = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target; v._vis = e.isIntersecting && e.intersectionRatio >= .1;
-  if (v._vis && !document.hidden && !v._userPaused && !reduced) DMAMedia.play(v).catch(() => {}); else v.pause();
+  syncAutoVideo(v);
 }), { threshold: .1 });
 const auto = v => { v.dataset.auto = ''; autoIO.observe(v); return v; };
 document.addEventListener('visibilitychange', () => document.querySelectorAll('video').forEach(v => {
-  if (document.hidden) v.pause(); else if (v._vis && !v._userPaused && !reduced) DMAMedia.play(v).catch(() => {});
+  if (document.hidden) v.pause(); else if (v.hasAttribute('data-auto')) syncAutoVideo(v);
 }));
 
-function player({ tag } = {}) {
+function player({ tag, fullscreenOriginal = false } = {}) {
   const video = auto(h('video', { muted: true, loop: true, playsinline: true, preload: 'none' }));
   video.muted = true;
   const fill = h('b'), time = h('span', { class: 'pl-time' });
@@ -200,7 +207,39 @@ function player({ tag } = {}) {
     listeners.forEach(f => f(video.currentTime, d));
   });
   track.onclick = e => { const r = track.getBoundingClientRect(); video.currentTime = (video.duration || 0) * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
-  full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.());
+  full.onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else video.webkitEnterFullscreen?.();
+  };
+  if (fullscreenOriginal) {
+    const switchSource = expanded => {
+      if (expanded === (fullscreenGridVideo === video)) return;
+      const path = video.dataset.clipPath;
+      const position = video.currentTime;
+      const resume = !video.paused;
+      if (expanded) {
+        fullscreenGridVideo = video;
+        document.querySelectorAll('video[data-auto]').forEach(v => { if (v !== video) v.pause(); });
+        DMAMedia.dispose(video);
+        video.dataset.fullOriginal = '1';
+        video.src = path;
+        video.preload = 'auto';
+        video.currentTime = position;
+      } else {
+        fullscreenGridVideo = null;
+        delete video.dataset.fullOriginal;
+        delete video.dataset.native;
+        DMAMedia.set(video, path);
+        if (position > 0) DMAMedia.seek(video, position);
+        document.querySelectorAll('video[data-auto]').forEach(v => { if (v !== video) syncAutoVideo(v); });
+      }
+      if (resume && !document.hidden && !video._userPaused) DMAMedia.play(video).catch(() => {});
+    };
+    document.addEventListener('fullscreenchange', () => switchSource(document.fullscreenElement === el));
+    video.addEventListener('webkitbeginfullscreen', () => switchSource(true));
+    video.addEventListener('webkitendfullscreen', () => switchSource(false));
+  }
   return {
     el, video, onTime: f => listeners.push(f),
     setTag: t => { if (tagEl) tagEl.textContent = t; },
@@ -447,7 +486,7 @@ deck($('#deck-tools'), {
 
 /* ───────── level 3: multi-tool runs ───────── */
 $('#duo').append(...MULTI.map(m => {
-  const pl = player({ tag: 'Teleoperation · 1.0×' }), tl = stageStrip('tline', pl);
+  const pl = player({ tag: 'Teleoperation · 1.0×', fullscreenOriginal: true }), tl = stageStrip('tline', pl);
   pl.load(`media/multi/${m.f}.mp4`, `media/multi/grid/${m.f}.webp`);
   tl.set(m.segs, m.duration);
   return h('div', { class: 'duo-item' }, pl.el, h('h3', { text: m.title }), tl.el);

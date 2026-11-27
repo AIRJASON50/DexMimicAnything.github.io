@@ -32,9 +32,12 @@ def fragment_info(moof):
     sync = bool(flags & 4) and not (struct.unpack_from(">I", trun, offset)[0] & 0x10000)
     return time, sync
 
+def is_grid(source):
+    return "grid" in source.relative_to(ROOT).parts
+
 def opening(source, ffmpeg, frame_count, original_init, shift, dest):
     """Encode the first GOP for a quick start, then return to the released track at its IDR."""
-    rate = {"main": "1350k", "grid": "300k"}.get(source.parent.name, "600k")
+    rate = "300k" if is_grid(source) else ("1350k" if source.parent.name == "main" else "600k")
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "opening.mp4"
         subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-i", str(source),
@@ -51,7 +54,7 @@ def opening(source, ffmpeg, frame_count, original_init, shift, dest):
         if kind!=b"moof": continue
         # The original B-frame stream starts presenting after its decode timestamp.
         t, _ = fragment_info(moof)
-        if source.parent.name == "grid":
+        if is_grid(source):
             if len(cuts) == 1 and t >= 0.3:
                 cuts.append(pos)
         elif (len(cuts)==1 and t>=1.2) or (len(cuts)==2 and t>=4):
@@ -95,7 +98,7 @@ def build(source, ffmpeg):
     (dest / "init.m4s").write_bytes(data[:init_size])
     result = [name, [round(t,3) for _, t, _ in starts], [i for i, (_,_,key) in enumerate(starts) if key]]
 
-    if source.parent.name in ("main", "multi", "grid"):
+    if is_grid(source) or source.parent.name in ("main", "multi"):
         first_trun = data.index(b"trun")+4
         flags = int.from_bytes(data[first_trun+1:first_trun+4], "big")
         assert flags & 0x800
@@ -107,7 +110,7 @@ def build(source, ffmpeg):
         result.append(base64.b64encode(data[:init_size]).decode())
     else:
         result.extend([None, None])
-    if source.parent.name == "grid":
+    if is_grid(source):
         # Four players share a connection. Fetch each opening only once.
         result.extend([None, source.relative_to(ROOT).as_posix()])
         return result
@@ -126,7 +129,7 @@ if __name__ == "__main__":
     files = sorted(f for d in ("multi", "main", "sim/full-wrist") for f in (ROOT/"media"/d).glob("*.mp4"))
     result = {}
     for file in files:
-        grid = file.parent / "grid" / file.name
+        grid = file.parent / "grid" / "800k" / file.name
         source = grid if file.parent.name == "multi" and grid.is_file() else file
         result[file.relative_to(ROOT).as_posix()] = build(source, args.ffmpeg)
     (ROOT/"assets"/"segments"/"manifest.json").write_text(json.dumps(result,separators=(",",":"))+"\n")
