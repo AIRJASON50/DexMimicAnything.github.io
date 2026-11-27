@@ -3,7 +3,7 @@
 const DMASegments = (() => {
   const tracks = /* manifest */ {};
   function attach(video, path, codec, duration, signal, fallback, jump, initialTime) {
-    const [folder, starts, keys, opening, initData, overlap] = tracks[path];
+    const [folder, starts, keys, opening, initData, overlap, gridFile] = tracks[path];
     const media = new MediaSource();
     const url = URL.createObjectURL(media);
     let source, index = 0, next = 0, target = initialTime || 0, fetching = new Map();
@@ -128,7 +128,9 @@ const DMASegments = (() => {
             await pause(40);
             continue;
           }
-          while (next<files.length && next<index+3) {
+          // Four simultaneous players need fewer speculative requests per clip.
+          const lookahead = gridFile ? 2 : 3;
+          while (next<files.length && next<index+lookahead) {
             fetching.set(next,pendingSegment(next));
             next++;
           }
@@ -151,5 +153,5 @@ const DMASegments = (() => {
     }, {once:true,signal});
     return url;
   }
-  return {has:path => Object.hasOwn(tracks,path), attach};
+  return {has:path => Object.hasOwn(tracks,path), nativePath:path => tracks[path]?.[6] || path, attach};
 })();

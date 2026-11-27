@@ -169,9 +169,9 @@ const icon = d => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('p
 
 // Videos marked data-auto play only while on screen; a manual pause is respected until the clip changes.
 const autoIO = new IntersectionObserver(es => es.forEach(e => {
-  const v = e.target; v._vis = e.isIntersecting;
-  if (v._vis && !v._userPaused && !reduced) DMAMedia.play(v).catch(() => {}); else v.pause();
-}), { threshold: .35 });
+  const v = e.target; v._vis = e.isIntersecting && e.intersectionRatio >= .1;
+  if (v._vis && !document.hidden && !v._userPaused && !reduced) DMAMedia.play(v).catch(() => {}); else v.pause();
+}), { threshold: .1 });
 const auto = v => { v.dataset.auto = ''; autoIO.observe(v); return v; };
 document.addEventListener('visibilitychange', () => document.querySelectorAll('video').forEach(v => {
   if (document.hidden) v.pause(); else if (v._vis && !v._userPaused && !reduced) DMAMedia.play(v).catch(() => {});
@@ -296,7 +296,7 @@ function stageStrip(cls, pl) {
   vid.muted = true;
   const chips = REEL.map(([, label, , short], i) => h('button', { type: 'button', role: 'tab', title: label, text: short, onclick: () => show(i) }));
   chipsHost.append(...chips);
-  const play = () => { if (visible && !reduced) DMAMedia.play(vid).catch(() => {}); };
+  const play = () => { if (visible && !document.hidden && !reduced) DMAMedia.play(vid).catch(() => {}); };
   // Frame the clip so the hand and tool sit at the centre of the free area left of the title, not the page centre.
   const copy = $('.hero-copy'), reel = $('.reel'), stacked = matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)');
   function frame() {
@@ -375,7 +375,7 @@ function stageStrip(cls, pl) {
   }
   vid.addEventListener('timeupdate', () => chips[cur]?.style.setProperty('--p', vid.currentTime / (vid.duration || 1)));
   vid.addEventListener('ended', () => show(cur + 1));
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : vid.pause(); }, { threshold: .1 }).observe(hero);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting && e.intersectionRatio >= .1; visible ? play() : vid.pause(); }, { threshold: .1 }).observe(stage);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
   show(0);
   if (visible && siteMotionEnabled()) {
@@ -394,11 +394,11 @@ function stageStrip(cls, pl) {
   // The failed attempt holds on its last frame until the DMA clip finishes, then both restart together.
   a.addEventListener('timeupdate', () => ta.classList.toggle('show', a.currentTime >= cur.aAt));
   b.addEventListener('timeupdate', () => tb.classList.toggle('show', b.currentTime >= cur.bAt));
-  b.addEventListener('ended', () => { a.currentTime = 0; b.currentTime = 0; if (b._vis) { DMAMedia.play(a).catch(() => {}); DMAMedia.play(b).catch(() => {}); } });
+  b.addEventListener('ended', () => { a.currentTime = 0; b.currentTime = 0; if (!reduced) [a, b].filter(v => v._vis).forEach(v => DMAMedia.play(v).catch(() => {})); });
   function load(i) {
     cur = WHY[i]; ta.textContent = cur.aTag; tb.textContent = cur.bTag; ta.classList.remove('show'); tb.classList.remove('show');
     queuePoster(a,cur.a+'.jpg'); DMAMedia.set(a, cur.a + '.mp4'); queuePoster(b,cur.b+'.jpg'); DMAMedia.set(b, cur.b + '.mp4?v=900p1');
-    if (a._vis && !reduced) { DMAMedia.play(a).catch(() => {}); DMAMedia.play(b).catch(() => {}); }
+    if (!reduced) [a, b].filter(v => v._vis).forEach(v => DMAMedia.play(v).catch(() => {}));
   }
   seg($('#why-tabs'), WHY.map(w => w.name), load, { label: 'Tool' });
   load(0);
@@ -448,7 +448,7 @@ deck($('#deck-tools'), {
 /* ───────── level 3: multi-tool runs ───────── */
 $('#duo').append(...MULTI.map(m => {
   const pl = player({ tag: 'Teleoperation · 1.0×' }), tl = stageStrip('tline', pl);
-  pl.load(`media/multi/${m.f}.mp4`, `media/multi/${m.f}.jpg`);
+  pl.load(`media/multi/${m.f}.mp4`, `media/multi/grid/${m.f}.webp`);
   tl.set(m.segs, m.duration);
   return h('div', { class: 'duo-item' }, pl.el, h('h3', { text: m.title }), tl.el);
 }));
@@ -1605,6 +1605,10 @@ const objectSplitOrder = [1, 0];
   const film=document.querySelector('#video video');
   if (!film.paused) DMAMedia.play(film).catch(()=>{}); else DMAMedia.start(film,null,true);
   film.addEventListener('play',()=>DMAMedia.start(film));
+  // The full film uses native controls. Keep its position when the reader leaves.
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && document.pictureInPictureElement !== film) film.pause();
+  }).observe(film);
   const groups = {top:['hero'], why:['why','l2'], demos:['l1'], 'level-1':['l1'], 'level-2':['l2'], 'level-3':['l3'], simulation:['sim'], dataset:['data'], video:['main']};
   const warm = id => {
     if (!DMAMedia.permits(id)) return;
