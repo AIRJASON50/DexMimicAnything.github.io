@@ -1,0 +1,9 @@
+:root{
+  /* WUJI brand, system and chart colors. */
+  --black:#000000;--white:#ffffff;--paper:#f4f4f4;--gray:#cacaca;--charcoal:#454545;--ink:#212121;
+  --blue:#207fff;--yellow:#eab308;--green:#16a34a;--red:#de2626;
+  --chart-blue:#7596ca;--chart-yellow:#eebc46;--chart-green:#90ae77;--chart-red:#e15d54;
+  --chart-blue-light:#c1cfe6;--chart-yellow-light:#f4c676;--chart-green-light:#b1c696;--chart-red-light:#f89890;
+  /* Original DexMimicAnything identity. */
+  --dma-ink:#263548;--dma-blue:#3d63b4;--dma-orange:#ac5633;--dma-green:#3d7958;
+}
