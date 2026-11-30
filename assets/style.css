@@ -217,7 +217,35 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 /* Level headings and descriptions stack directly above each player. */
 .level .section-heading{max-width:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--section-description-gap)}
 .level .section-intro{margin:0;max-width:none;font-size:16.5px}
-.level-title{color:var(--ink);font-size:clamp(22px,2.1vw,30px);font-weight:600;line-height:1.2;letter-spacing:-.025em}
+.level-title {
+  display:inline-grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:.45em;
+  max-width:100%;
+  padding:.22em .68em .22em .26em;
+  border:1px solid var(--level-marker,var(--lc));
+  border-radius:2em;
+  background:var(--white);
+  color:var(--ink);
+  font-size:clamp(22px,2.1vw,30px);
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:-.025em;
+}
+#level-3 .level-title{--level-marker:var(--chart-green)}
+.level-number {
+  display:grid;
+  place-items:center;
+  width:1.85em;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--level-marker,var(--lc));
+  color:var(--white);
+  font-size:clamp(14px,1.2vw,17px);
+  line-height:1;
+  letter-spacing:normal;
+}
 .level-subtitle{margin:var(--section-description-gap) 0 0;color:var(--ink);line-height:1.45}
 
 .chapter-links{display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}
