@@ -149,6 +149,8 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 .fine{margin:16px 0 0;text-align:left;font-size:14px;color:var(--muted)}
 .caption{opacity:.8}
 [data-level="1"]{--lc:var(--l1);--lt:var(--l1t)}[data-level="2"]{--lc:var(--l2);--lt:var(--l2t)}[data-level="3"]{--lc:var(--l3);--lt:var(--l3t)}
+#level-1,#demos .chapter-links a[data-level="1"]{--lc:var(--chart-yellow);--lt:var(--chart-yellow-light)}
+#level-2,#demos .chapter-links a[data-level="2"]{--lc:var(--chart-blue);--lt:var(--chart-blue-light)}
 .level .eyebrow{color:var(--ink)}
 
 
@@ -208,13 +210,17 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 
 /* ── chapter: section 02 opens with links to its three levels ── */
 .chapter .section-heading{margin-bottom:26px}
-/* Use the original 90px gap between the chapter links and Level 1 for every level. */
+/* Keep the first demo offset; separate later demo groups with compact dividers. */
 .level{padding-block-start:90px}
+.level + .level{--divider-gap:clamp(24px,3vw,40px);padding-block-start:var(--divider-gap)}
+.level + .level > .wrap::before{content:"";display:block;border-top:1px solid var(--line2);margin-block-end:var(--divider-gap)}
 /* Level headings and descriptions stack directly above each player. */
 .level .section-heading{max-width:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--section-description-gap)}
 .level .section-intro{margin:0;max-width:none;font-size:16.5px}
 .level-title{display:flex;align-items:baseline;gap:12px;color:var(--ink);font-size:clamp(22px,2.1vw,30px);font-weight:600;line-height:1.2;letter-spacing:-.025em}
 .level-badge{flex:none;align-self:center;padding:4px 10px;border-radius:20px;background:var(--lt);color:var(--ink);font-size:clamp(13px,1.1vw,16px);font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+/* Reuse the former level badge for titles while allowing long labels to wrap. */
+.level-title .level-label{flex:0 1 auto;min-width:0;max-width:100%;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-transform:none;white-space:normal}
 .level-subtitle{margin:var(--section-description-gap) 0 0;color:var(--ink);line-height:1.45}
 
 .chapter-links{display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}
