@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="DexMimicAnything: one hand–object co-tracking controller that learns in-hand skills from human demonstrations on primitive shapes and runs zero-shot on unseen tools.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ypEYSWwSJ7VIJo52Pn8ENTFNUBDekt8qk1BOBJIDLKM=' 'sha256-EMNy1zhJrfYTO6fBFZ1uY1ZvrdOV49xL+S8b0URLGgE=' 'sha256-48L4jP1RPrKrZXRWXtrSwZBUHtbKJmDkBMBFdCM4gcU=' 'sha256-kxFCuXoakkaWmqYzlmZ5lFTek9wl+j96Yg5h2igupf0='; style-src 'self' 'sha256-W7TYMNEJMNCAC1yvDxUUfUD7XYwzkQrtuhJWE8RC2yY=' 'sha256-Nf7rx4iX9phz3TgnV6ABvam/ikiSwTPKIMm18/oAzuY='; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ypEYSWwSJ7VIJo52Pn8ENTFNUBDekt8qk1BOBJIDLKM=' 'sha256-EMNy1zhJrfYTO6fBFZ1uY1ZvrdOV49xL+S8b0URLGgE=' 'sha256-48L4jP1RPrKrZXRWXtrSwZBUHtbKJmDkBMBFdCM4gcU=' 'sha256-kxFCuXoakkaWmqYzlmZ5lFTek9wl+j96Yg5h2igupf0='; style-src 'self' 'sha256-f6JTZyKTZorfV29q1+olHYsomph7Gu2f/Lk4dKfHcxU=' 'sha256-Nf7rx4iX9phz3TgnV6ABvam/ikiSwTPKIMm18/oAzuY='; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script id="segmented-player">/* A plain file GET per segment. The first file includes its initialization
    bytes, so a cold player can decode it before any other response arrives. */
 const DMASegments = (() => {
@@ -741,14 +741,10 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
   display:inline-grid;
   grid-template-columns:auto minmax(0,1fr);
   align-items:center;
-  gap:.45em;
+  gap:11px;
   max-width:100%;
-  padding:.22em .68em .22em .26em;
-  border:1px solid var(--level-marker,var(--lc));
-  border-radius:2em;
-  background:var(--white);
   color:var(--ink);
-  font-size:clamp(22px,2.1vw,30px);
+  font-size:clamp(23px,2.1vw,26px);
   font-weight:600;
   line-height:1.2;
   letter-spacing:-.025em;
@@ -757,12 +753,13 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 .level-number {
   display:grid;
   place-items:center;
-  width:1.85em;
+  width:24px;
   aspect-ratio:1;
   border-radius:50%;
   background:var(--level-marker,var(--lc));
   color:var(--white);
-  font-size:clamp(14px,1.2vw,17px);
+  font-size:14px;
+  font-weight:650;
   line-height:1;
   letter-spacing:normal;
 }
