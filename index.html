@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="DexMimicAnything: one hand–object co-tracking controller that learns in-hand skills from human demonstrations on primitive shapes and runs zero-shot on unseen tools.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ypEYSWwSJ7VIJo52Pn8ENTFNUBDekt8qk1BOBJIDLKM=' 'sha256-EMNy1zhJrfYTO6fBFZ1uY1ZvrdOV49xL+S8b0URLGgE=' 'sha256-48L4jP1RPrKrZXRWXtrSwZBUHtbKJmDkBMBFdCM4gcU=' 'sha256-kxFCuXoakkaWmqYzlmZ5lFTek9wl+j96Yg5h2igupf0='; style-src 'self' 'sha256-9E99YgaqECzsvDKO7MZSxbiaA3EYIrURkSTeLit+DRQ=' 'sha256-YC1I465BzOSRTlnS68SwhU6e+bmR1LEebqpLEiP2BcI='; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ypEYSWwSJ7VIJo52Pn8ENTFNUBDekt8qk1BOBJIDLKM=' 'sha256-EMNy1zhJrfYTO6fBFZ1uY1ZvrdOV49xL+S8b0URLGgE=' 'sha256-48L4jP1RPrKrZXRWXtrSwZBUHtbKJmDkBMBFdCM4gcU=' 'sha256-kxFCuXoakkaWmqYzlmZ5lFTek9wl+j96Yg5h2igupf0='; style-src 'self' 'sha256-WNX7VfR6f6fCrIqzh9vapaPX4Ocj9mg4B7IPgoiLETM=' 'sha256-Nf7rx4iX9phz3TgnV6ABvam/ikiSwTPKIMm18/oAzuY='; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script id="segmented-player">/* A plain file GET per segment. The first file includes its initialization
    bytes, so a cold player can decode it before any other response arrives. */
 const DMASegments = (() => {
@@ -669,6 +669,8 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 .fine{margin:16px 0 0;text-align:left;font-size:14px;color:var(--muted)}
 .caption{opacity:.8}
 [data-level="1"]{--lc:var(--l1);--lt:var(--l1t)}[data-level="2"]{--lc:var(--l2);--lt:var(--l2t)}[data-level="3"]{--lc:var(--l3);--lt:var(--l3t)}
+#level-1,#demos .chapter-links a[data-level="1"]{--lc:var(--chart-yellow);--lt:var(--chart-yellow-light)}
+#level-2,#demos .chapter-links a[data-level="2"]{--lc:var(--chart-blue);--lt:var(--chart-blue-light)}
 .level .eyebrow{color:var(--ink)}
 
 
@@ -728,13 +730,17 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 
 /* ── chapter: section 02 opens with links to its three levels ── */
 .chapter .section-heading{margin-bottom:26px}
-/* Use the original 90px gap between the chapter links and Level 1 for every level. */
+/* Keep the first demo offset; separate later demo groups with compact dividers. */
 .level{padding-block-start:90px}
+.level + .level{--divider-gap:clamp(24px,3vw,40px);padding-block-start:var(--divider-gap)}
+.level + .level > .wrap::before{content:"";display:block;border-top:1px solid var(--line2);margin-block-end:var(--divider-gap)}
 /* Level headings and descriptions stack directly above each player. */
 .level .section-heading{max-width:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--section-description-gap)}
 .level .section-intro{margin:0;max-width:none;font-size:16.5px}
 .level-title{display:flex;align-items:baseline;gap:12px;color:var(--ink);font-size:clamp(22px,2.1vw,30px);font-weight:600;line-height:1.2;letter-spacing:-.025em}
 .level-badge{flex:none;align-self:center;padding:4px 10px;border-radius:20px;background:var(--lt);color:var(--ink);font-size:clamp(13px,1.1vw,16px);font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+/* Reuse the former level badge for titles while allowing long labels to wrap. */
+.level-title .level-label{flex:0 1 auto;min-width:0;max-width:100%;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-transform:none;white-space:normal}
 .level-subtitle{margin:var(--section-description-gap) 0 0;color:var(--ink);line-height:1.45}
 
 .chapter-links{display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}
@@ -1566,8 +1572,8 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
 .why-section .outcome.ok {color:var(--white)}
 
 /* Section 02: outlined entrances, with inverted numbered circles on hover. */
-.chapter-links a[data-level="1"] {--lc:#7596CA}
-.chapter-links a[data-level="2"] {--lc:#EEBC46}
+.chapter-links a[data-level="1"] {--lc:#EEBC46}
+.chapter-links a[data-level="2"] {--lc:#7596CA}
 .chapter-links a[data-level="3"] {--lc:#90AE77}
 .chapter-links a {
   background:var(--white);
@@ -1594,8 +1600,8 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
   border-color:var(--lc);
   box-shadow:var(--selected-card-shadow);
 }
-#level-1 .deck-aside .rail>button[aria-selected=true] {border-color:#7596CA}
-#level-2 .deck-aside .rail>button[aria-selected=true] {border-color:#EEBC46}
+#level-1 .deck-aside .rail>button[aria-selected=true] {border-color:#EEBC46}
+#level-2 .deck-aside .rail>button[aria-selected=true] {border-color:#7596CA}
 
 /* Results: green evaluation buttons share one solid selected/hover treatment. */
 #results .rx-card[data-tone="green"]:is([aria-pressed=true],:hover,:focus-visible) {
@@ -1607,9 +1613,9 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
 /* Match the reference player's compact black-to-transparent control background. */
 .pl-bar {background:linear-gradient(0deg,#000000b0,transparent)}
 
-/* Level 2: completed/current stages are yellow; future labels stay grey. */
+/* Level 2: completed/current stages are blue; future labels stay grey. */
 #level-2 .stages {
-  --stage-progress-color:#F4C676;
+  --stage-progress-color:#C1CFE6;
 }
 #level-2 .stages button {
   background:var(--white);
@@ -1910,7 +1916,7 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
     <div class="chapter-links">
       <a href="#level-1" data-level="1"><i>1</i>Primitive in-hand skills</a>
       <a href="#level-2" data-level="2"><i>2</i>Unseen Tool Use</a>
-      <a href="#level-3" data-level="3"><i>3</i>Multi-Object Manipulation</a>
+      <a href="#level-3" data-level="3"><i>3</i>Sequential Tool Use</a>
     </div>
   </div>
 </section>
@@ -1918,8 +1924,8 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
 <section class="section level" id="level-1" data-level="1" aria-labelledby="l1-title">
   <div class="wrap wide">
     <div class="section-heading heading-row reveal">
-      <div><h2 class="level-title" id="l1-title"><span class="level-badge">Level 1</span> <span>Primitive in-hand skills</span></h2>
-      <p class="level-subtitle">Rotate, translate, and reorient an object inside the hand</p></div>
+      <div><h2 class="level-title" id="l1-title"><span class="level-badge level-label">Primitive in-hand skills</span></h2>
+      <p class="level-subtitle">Rotate, translate, and reorient a seen geometric primitive.</p></div>
     </div>
     <div class="deck reveal" id="deck-prim"></div>
 
@@ -1929,8 +1935,7 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
 <section class="section level" id="level-2" data-level="2" aria-labelledby="l2-title">
   <div class="wrap wide">
     <div class="section-heading heading-row reveal">
-      <div><h2 class="level-title" id="l2-title"><span class="level-badge">Level 2</span> <span>Unseen Tool Use</span></h2>
-      <p class="level-subtitle">The primitives combine into complete tool-use tasks</p></div>
+      <div><h2 class="level-title" id="l2-title"><span class="level-badge level-label">Generalization to unseen tools</span></h2></div>
     </div>
     <div class="deck reveal" id="deck-tools"></div>
   </div>
@@ -1939,8 +1944,7 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
 <section class="section level" id="level-3" data-level="3" aria-labelledby="l3-title">
   <div class="wrap wide">
     <div class="section-heading heading-row reveal">
-      <div><h2 class="level-title" id="l3-title"><span class="level-badge">Level 3</span> <span>Multi-Object Manipulation</span></h2>
-      <p class="level-subtitle">Two tools used in sequence during a single teleoperated run</p></div>
+      <div><h2 class="level-title" id="l3-title"><span class="level-badge level-label">Sequential tool use across object geometries</span></h2></div>
     </div>
     <div class="duo reveal" id="duo"></div>
   </div>
