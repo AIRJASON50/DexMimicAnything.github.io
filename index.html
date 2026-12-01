@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="DexMimicAnything: one hand–object co-tracking controller that learns in-hand skills from human demonstrations on primitive shapes and runs zero-shot on unseen tools.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ypEYSWwSJ7VIJo52Pn8ENTFNUBDekt8qk1BOBJIDLKM=' 'sha256-EMNy1zhJrfYTO6fBFZ1uY1ZvrdOV49xL+S8b0URLGgE=' 'sha256-NrHUIqaeHZ63dlqyhmk7ymX1W49cuVXpmd6CFsOoQfQ=' 'sha256-kxFCuXoakkaWmqYzlmZ5lFTek9wl+j96Yg5h2igupf0='; style-src 'self' 'sha256-f6JTZyKTZorfV29q1+olHYsomph7Gu2f/Lk4dKfHcxU=' 'sha256-Nf7rx4iX9phz3TgnV6ABvam/ikiSwTPKIMm18/oAzuY='; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ypEYSWwSJ7VIJo52Pn8ENTFNUBDekt8qk1BOBJIDLKM=' 'sha256-EMNy1zhJrfYTO6fBFZ1uY1ZvrdOV49xL+S8b0URLGgE=' 'sha256-NrHUIqaeHZ63dlqyhmk7ymX1W49cuVXpmd6CFsOoQfQ=' 'sha256-kxFCuXoakkaWmqYzlmZ5lFTek9wl+j96Yg5h2igupf0='; style-src 'self' 'sha256-f6JTZyKTZorfV29q1+olHYsomph7Gu2f/Lk4dKfHcxU=' 'sha256-vU7HpmuY7axprkBW5jMK93u2Eu0MZmNNgXBNxSnvfA8='; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script id="segmented-player">/* A plain file GET per segment. The first file includes its initialization
    bytes, so a cold player can decode it before any other response arrives. */
 const DMASegments = (() => {
@@ -1342,11 +1342,14 @@ svg .mu{fill:var(--muted)}svg .bd{fill:var(--body)}svg .grid{stroke:var(--line)}
   object-fit:contain;
   object-position:center;
 }
+/* Only the reel buttons should intercept clicks over the hero. */
+.hero-controls {pointer-events:none}
+.hero-controls button {pointer-events:auto}
 .hero-actions .hero-btn {
-  height:41px;
-  min-height:0;
-  padding-block:0;
+  min-height:48px;
+  padding-block:8px;
 }
+.hero-actions a.hero-btn {min-width:96px}
 #top .hero-actions .hero-btn:is(:hover,:focus-visible,:active) {
   background:#7596CA;
   border-color:#7596CA;
