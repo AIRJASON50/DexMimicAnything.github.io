@@ -160,6 +160,7 @@ h3{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.02em}
 .section-number{flex:none;color:var(--blue);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .section-header p,.level-subtitle{font-size:clamp(16px,1.35vw,20px);font-weight:400}
 .section-header p{margin:var(--section-description-gap) 0 0;line-height:1.55;color:var(--body);text-wrap:pretty}
+.method-section .section-header a{text-decoration:underline;text-underline-offset:.15em}
 .sim-caption{margin:12px 0 0;font-size:13px;color:var(--muted)}
 @media(max-width:760px){
   .section-header h2{font-size:clamp(24px,5.8vw,28px)}
